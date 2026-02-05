@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package tracking;
+
+message BoundingBox {
+  float x = 1;       // Top-left x coordinate (normalized 0-1)
+  float y = 2;       // Top-left y coordinate (normalized 0-1)
+  float width = 3;   // Width (normalized 0-1)
+  float height = 4;  // Height (normalized 0-1)
+}
+
+message DetectionEvent {
+  string event_id = 1;           // Unique event identifier
+  int64 timestamp_ms = 2;        // Event timestamp in milliseconds
+  string camera_id = 3;          // Camera identifier
+  repeated float embedding = 4;  // Feature embedding (512-dim vector)
+  BoundingBox bbox = 5;          // Detection bounding box
+  int32 frame_number = 6;        // Frame number within stream
+}
+
+message TrackingResult {
+  string event_id = 1;           // Corresponding event ID
+  string assigned_track_id = 2;  // Assigned person/track ID
+  int64 processing_time_us = 3;  // Processing time in microseconds
+  float confidence = 4;          // Confidence score (0-1)
+}
+
+message StreamStatus {
+  int32 total_events = 1;        // Total events sent
+  int32 processed_events = 2;    // Events processed by candidate
+  bool complete = 3;             // Stream completed flag
+}
+
+service TrackingService {
+  // Bidirectional streaming: framework sends detections, candidate returns tracking results
+  rpc StreamDetections(stream DetectionEvent) returns (stream TrackingResult);
+}
